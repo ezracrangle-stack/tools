@@ -54,6 +54,11 @@ def build():
         if t["status"] == "live":
             extra = {"rows": data.get(t["slug"].replace("-", "_") + "_rows", []), "marks_reading": data.get("marks_reading") or {}}
             render(f"{t['slug']}.html", t["slug"] + "/", "../", **extra)
+    urls = [""] + ["about/"] + [t["slug"] + "/" for t in tools if t["status"] == "live"]
+    (OUT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"<url><loc>{SITE_URL}/{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
     print("Built", sum(1 for _ in OUT.rglob("index.html")), "pages")
 
 
